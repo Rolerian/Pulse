@@ -16,7 +16,7 @@ Menu bar (Russian localization): network rates, CPU load, CPU and board temperat
 
 [Source release](https://github.com/Rolerian/Pulse/releases/tag/v1.6) · [Changes](CHANGELOG.md)
 
-Pulse 1.6 is published as source. A prebuilt binary is not available yet. Build the app from the tagged sources below; a Developer ID signed and notarized binary will be published separately.
+Pulse 1.6 is a source-only release. Follow the build instructions below using the source code from tag `v1.6`.
 
 On Macs without a sensor profile, the thresholds window shows only CPU load and network rates.
 
