@@ -1,0 +1,70 @@
+name: Bug report
+description: Report a reproducible problem with Pulse on a supported Apple Silicon Mac.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For suspected vulnerabilities, follow [SECURITY.md](https://github.com/Rolerian/Pulse/blob/main/SECURITY.md). Keep sensitive details out of issues.
+
+        Thanks for helping improve Pulse. Do not include serial numbers, IP addresses or full process lists. A real dashboard or menu bar screenshot can reveal process names, interfaces and traffic; use demo data or redact it.
+
+        Intel Macs are not supported. Temperatures are available only on Mac17,3 and Mac17,4.
+  - type: input
+    id: version
+    attributes:
+      label: Pulse version and build
+      description: For example 1.6 (8). See README or Finder → Get Info on Pulse.app.
+      placeholder: "1.6 (8)"
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      description: Output of `sw_vers -productVersion`.
+      placeholder: "15.5"
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Mac model identifier
+      description: Output of `sysctl -n hw.model`. Do not include the serial number.
+      placeholder: "Mac17,4"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What was open, which network or VPN was active, and how often the problem appeared?
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Additional context
+      description: Optional. Redact process names, interface names, IP addresses and other personal data before attaching screenshots or logs.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I removed serial numbers, IP addresses, full process lists and other personal data from everything attached.
+          required: true

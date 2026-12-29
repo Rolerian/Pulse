@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Show toolchain
+        run: |
+          sw_vers -productVersion
+          uname -m
+          xcrun swiftc --version
+
+      - name: Headless unit tests
+        run: ./Tests/check-unit.sh
+
+      - name: Build, sign and verify arm64 app
+        run: |
+          ./build.sh
+          app="build/Пульс.app"
+          test "$(lipo -archs "$app/Contents/MacOS/Pulse")" = "arm64"
+          lipo "$app/Contents/MacOS/Pulse" -verify_arch arm64
+          codesign --verify --strict "$app"
+
+      - name: Verify repeated build replaces the app bundle
+        run: |
+          app="build/Пульс.app"
+          touch "$app/Contents/Resources/obsolete.txt" build/keep.txt
+          ./build.sh
+          test ! -e "$app/Contents/Resources/obsolete.txt"
+          test -f build/keep.txt
+          codesign --verify --strict "$app"
