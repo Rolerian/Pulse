@@ -12,7 +12,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }, onClose: { [weak self] in
         self?.panelGeneration += 1
         self?.model.activity = nil
-    }, onLimitsChanged: { [weak self] in
+    }, onSettingsChanged: { [weak self] in
         self?.renderStatus()
     })
     private var path: NWPath?
@@ -102,37 +102,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let reading = model.reading
         let warnings = model.warnings
         let appearance = statusItem?.button?.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua])
-        let display = MenuBarDisplay(reading, warnings: warnings, dark: appearance == .darkAqua)
+        let display = MenuBarDisplay(reading, warnings: warnings, dark: appearance == .darkAqua,
+                                     preferences: model.preferences)
         if display != menuBarDisplay {
             menuBarDisplay = display
             statusItem?.button?.image = display.image()
         }
 
-        var description = [
-            reading.connection.title,
-            L10n.format("Incoming: %@", display.received),
-            L10n.format("Outgoing: %@", display.sent),
-            "CPU: \(display.cpu)"
-        ]
-        if reading.temperatures.supported {
+        var description = [reading.connection.title]
+        if display.visible.contains(.download) { description.append(L10n.format("Incoming: %@", display.received)) }
+        if display.visible.contains(.upload) { description.append(L10n.format("Outgoing: %@", display.sent)) }
+        if display.visible.contains(.cpu) { description.append("CPU: \(display.cpu)") }
+        if display.visible.contains(.cpuTemperature) {
             description.append(L10n.format("CPU temperature: %@", DisplayFormat.temperature(reading.temperatures.cpu)))
+        }
+        if display.visible.contains(.boardTemperature) {
             description.append(L10n.format("System board: %@", DisplayFormat.temperature(reading.temperatures.board)))
         }
-        if reading.connection.vpnActive {
-            description.append(L10n.text("VPN route detected"))
-        }
-        if let proxy = reading.proxyDescription {
-            description.append(proxy)
-        }
         var tooltip: [String] = []
-        if reading.connection.vpnActive {
-            tooltip.append(L10n.text("VPN route detected"))
-        }
-        if let proxy = reading.proxyDescription {
-            tooltip.append(proxy)
-        }
+        if display.vpnActive { tooltip.append(L10n.text("VPN route detected")) }
+        if display.proxyEnabled, let proxy = reading.proxyDescription { tooltip.append(proxy) }
+        description += tooltip
         statusItem?.button?.toolTip = tooltip.isEmpty ? nil : tooltip.joined(separator: " · ")
-        for metric in Metric.allCases where warnings.contains(metric) {
+        for metric in Metric.allCases where display.warnings.contains(metric) {
             description.append(L10n.format("Threshold reached for %@", metric.title))
         }
         statusItem?.button?.setAccessibilityValue(description.joined(separator: ", "))

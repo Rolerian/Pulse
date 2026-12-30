@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Please report issues affecting the [1.6 release](https://github.com/Rolerian/Pulse/releases/tag/v1.6) or `main`. Include the version or commit, macOS version, impact and minimal steps using synthetic data.
+Please report issues affecting the [1.7 release](https://github.com/Rolerian/Pulse/releases/tag/v1.7) or `main`. Include the version or commit, macOS version, impact and minimal steps using synthetic data.
 
 1. Use [Report a vulnerability](https://github.com/Rolerian/Pulse/security/advisories/new) if available.
 2. If the form is unavailable, open an [issue](https://github.com/Rolerian/Pulse/issues/new) titled “Private reporting channel requested” with no technical details. Wait for a private channel before sending the report.
@@ -11,6 +11,6 @@ Do not post exploits, credentials, private keys, VPN profiles, IP addresses, ser
 
 ## Как сообщить об уязвимости
 
-Для [выпуска 1.6](https://github.com/Rolerian/Pulse/releases/tag/v1.6) или `main` используйте [закрытую форму GitHub](https://github.com/Rolerian/Pulse/security/advisories/new). Укажите версию приложения или коммит, версию macOS, последствия и минимальные шаги на вымышленных данных.
+Для [выпуска 1.7](https://github.com/Rolerian/Pulse/releases/tag/v1.7) или `main` используйте [закрытую форму GitHub](https://github.com/Rolerian/Pulse/security/advisories/new). Укажите версию приложения или коммит, версию macOS, последствия и минимальные шаги на вымышленных данных.
 
 Если форма недоступна, создайте [обращение](https://github.com/Rolerian/Pulse/issues/new) с заголовком «Нужен закрытый канал связи» без технических подробностей. Дождитесь закрытого канала. Не публикуйте детали уязвимости, ключи, пароли, профили VPN, IP-адреса, серийные номера, списки процессов и необработанные журналы.

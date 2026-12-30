@@ -12,15 +12,23 @@ Menu bar (Russian localization): network rates, CPU load, CPU and board temperat
 
 [Русская версия](README.ru.md)
 
-## Pulse 1.6 (8)
+## Pulse 1.7 (9)
 
-[Source release](https://github.com/Rolerian/Pulse/releases/tag/v1.6) · [Changes](CHANGELOG.md)
+[Source release](https://github.com/Rolerian/Pulse/releases/tag/v1.7) · [Changes](CHANGELOG.md)
 
-Pulse 1.6 is a source-only release. Follow the build instructions below using the source code from tag `v1.6`.
+Pulse 1.7 is a source-only release. Follow the build instructions below using the source code from tag `v1.7`.
 
-On Macs without a sensor profile, the thresholds window shows only CPU load and network rates.
+## Settings
 
-![Thresholds without a sensor profile](docs/images/thresholds-no-sensors.png)
+Choose Settings… from the Pulse menu.
+
+- Choose compact mode or individual metrics. The preview uses example values. Hidden metrics remain in the dashboard. When nothing is visible, a Pulse icon keeps the menu accessible.
+- Toggle the VPN and PROXY badges independently. They appear only when Pulse detects the corresponding route or proxy settings.
+- Edit thresholds next to each metric. Zero disables highlighting. Temperature controls are hidden on unsupported models. Existing thresholds are preserved.
+- To launch at login, move Pulse to Applications, open it there and enable Launch at login. If prompted, allow it in System Settings under Login Items.
+- Apply saves your changes. Cancel discards them. Resetting the display and thresholds leaves launch at login unchanged.
+
+![Pulse settings](docs/images/settings-en.png)
 
 ## Features
 
@@ -87,7 +95,7 @@ GitHub Actions runs the headless tests, the arm64 build, signature and architect
 | System board | AppleSMC `TCHP` on Mac17,3/Mac17,4 | On Mac17,3 and Mac17,4 this zone is labelled "Power zone". |
 | Top processes | `proc_pid_rusage` for CPU, `nettop` for network | Sampled only while the dashboard is open. 100% means one fully used logical CPU core. A process named openvpn is marked as a VPN tunnel; tunnel traffic may also appear under the apps using it. |
 
-Temperatures are read about every three seconds. Threshold defaults: CPU 90%, CPU temperature 90 °C, system board 70 °C, download and upload disabled. Traffic thresholds are in MB/s (1 MB/s = 1,000,000 B/s). Thresholds can be changed in "Thresholds…" in the menu and are stored in `UserDefaults`.
+Temperatures are read about every three seconds. Threshold defaults: CPU 90%, CPU temperature 90 °C, system board 70 °C, download and upload disabled. Traffic thresholds are in MB/s (1 MB/s = 1,000,000 B/s). Thresholds can be changed in "Settings…" in the menu and are stored in `UserDefaults`.
 
 ## Compatibility
 
@@ -103,7 +111,7 @@ Verified on 2026-12-28:
 
 ## Privacy
 
-Pulse does not send data anywhere. There is no analytics, telemetry, account, crash reporting or auto-update. The app reads local counters, interface names, routes, system proxy flags, SMC sensors and the process list; the only helper it runs is `/usr/bin/nettop`, and only while the dashboard is open. Thresholds are the only data stored, in `UserDefaults` under the app's bundle identifier `local.pulse.menubar`.
+Pulse does not send data anywhere. There is no analytics, telemetry, account, crash reporting or auto-update. The app reads local counters, interface names, routes, system proxy flags, SMC sensors and the process list; the only helper it runs is `/usr/bin/nettop`, and only while the dashboard is open. Pulse stores thresholds and menu bar preferences in `UserDefaults` under `local.pulse.menubar`. macOS manages launch at login.
 
 Screenshots in issues should use demo data: a real dashboard can show the names of your running processes and network interfaces.
 

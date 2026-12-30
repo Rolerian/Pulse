@@ -34,12 +34,34 @@ print("PASS: VPN and proxy badges are independent, unsupported temperature field
 
 @MainActor
 func limitsHeight(_ supported: Bool) -> CGFloat {
-    let view = LimitsView(limits: MetricLimits(), temperaturesSupported: supported,
-                          onApply: { _ in }, onClose: {})
+    let fake = LoginItem(status: { .notRegistered }, change: { _ in fatalError() }, openSettings: {})
+    let view = SettingsView(preferences: MenuPreferences(), limits: MetricLimits(),
+                            temperaturesSupported: supported, item: fake, onApply: { _, _ in }, onClose: {})
     return NSHostingView(rootView: view).fittingSize.height
 }
 precondition(limitsHeight(false) < limitsHeight(true))
 print("PASS: threshold window shrinks on Macs without temperature sensors")
+
+var prefs = MenuPreferences()
+prefs.compact = true
+let compact = MenuBarDisplay(proxyAndVPN, preferences: prefs)
+precondition(compact.image().size.width < combinedWidth && compact.vpnActive && compact.proxyEnabled)
+for mask in 0..<32 {
+    for (index, metric) in Metric.allCases.enumerated() {
+        prefs[metric] = mask & (1 << index) != 0
+    }
+    for dark in [true, false] {
+        let display = MenuBarDisplay(direct, warnings: Set(Metric.allCases), dark: dark, preferences: prefs)
+        precondition(display.visible.count == mask.nonzeroBitCount)
+        precondition(display.warnings == display.visible)
+        precondition(display.image().size.width >= 20 && display.image().tiffRepresentation != nil)
+    }
+}
+prefs.showVPN = false
+prefs.showProxy = false
+let noBadges = MenuBarDisplay(proxyAndVPN, preferences: prefs)
+precondition(!noBadges.vpnActive && !noBadges.proxyEnabled)
+print("PASS: compact layout, visibility combinations, fallback icon and disabled badges")
 
 @MainActor
 func after(_ interval: TimeInterval, _ action: @escaping @MainActor @Sendable () -> Void) {
@@ -71,7 +93,21 @@ func checkClick(round: Int) {
             } else {
                 NSStatusBar.system.removeStatusItem(item)
                 print("PASS: two status-item clicks displayed the dashboard on screen and both menus closed")
-                app.terminate(nil)
+                guard let index = dashboard.menu.items.firstIndex(where: { $0.keyEquivalent == "," }) else {
+                    fatalError("Missing Settings command")
+                }
+                dashboard.menu.performActionForItem(at: index)
+                after(0.35) {
+                    guard let window = dashboard.settingsWindow else { fatalError("Settings did not open") }
+                    precondition(window.isVisible && window.contentView != nil)
+                    precondition(NSScreen.screens.contains { $0.frame.contains(window.frame) })
+                    dashboard.menu.performActionForItem(at: index)
+                    precondition(dashboard.settingsWindow === window)
+                    window.performClose(nil)
+                    precondition(dashboard.settingsWindow == nil)
+                    print("PASS: Settings opens on screen, reuses its window and closes")
+                    app.terminate(nil)
+                }
             }
         }
     }
