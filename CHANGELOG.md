@@ -1,6 +1,6 @@
 # Пульс · Pulse
 
-## 1.7 (9) · В разработке / Unreleased
+## 1.7 (9) · 30.12.2026
 
 - Общее окно настроек с предпросмотром, выбором показателей, компактным режимом и порогами. Настройка запуска при входе через macOS.
 - Unified settings with a menu bar preview, per-metric visibility, compact mode, thresholds and launch at login.

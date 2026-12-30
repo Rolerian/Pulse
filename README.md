@@ -12,15 +12,15 @@ Menu bar (Russian localization): network rates, CPU load, CPU and board temperat
 
 [Русская версия](README.ru.md)
 
-## Pulse 1.6 (8)
+## Pulse 1.7 (9)
 
-[Source release](https://github.com/Rolerian/Pulse/releases/tag/v1.6) · [Changes](CHANGELOG.md)
+[Source release](https://github.com/Rolerian/Pulse/releases/tag/v1.7) · [Changes](CHANGELOG.md)
 
-Pulse 1.6 is a source-only release. Follow the build instructions below using the source code from tag `v1.6`.
+Pulse 1.7 is a source-only release. Follow the build instructions below using the source code from tag `v1.7`.
 
-## Settings · 1.7 in development
+## Settings
 
-Build the current branch and choose Settings… from the Pulse menu. The v1.6 tag contains the previous interface.
+Choose Settings… from the Pulse menu.
 
 - Choose compact mode or individual metrics. The preview uses example values. Hidden metrics remain in the dashboard. When nothing is visible, a Pulse icon keeps the menu accessible.
 - Toggle the VPN and PROXY badges independently. They appear only when Pulse detects the corresponding route or proxy settings.
