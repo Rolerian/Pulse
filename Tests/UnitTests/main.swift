@@ -1,3 +1,4 @@
+import ServiceManagement
 import Darwin
 import Foundation
 
@@ -381,3 +382,60 @@ expect(traffic(mixedPIDs.replacingOccurrences(of: "client.42", with: "client.0")
 expect(traffic(mixedPIDs.replacingOccurrences(of: "client.42", with: "client.-1")) == nil,
        "negative PID remains invalid")
 print("PASS: ignore PID zero while retaining valid per-process counters")
+
+do {
+    let suite = "PulseSettings.\(UUID().uuidString)"
+    let defaults = UserDefaults(suiteName: suite)!
+    defer { defaults.removePersistentDomain(forName: suite) }
+    var prefs = MenuPreferences.load(from: defaults)
+    expect(!prefs.compact && prefs.showVPN && prefs.showProxy && Metric.allCases.allSatisfy { prefs[$0] },
+           "existing installations default to the full layout")
+    prefs.compact = true
+    prefs[.upload] = false
+    prefs.showProxy = false
+    prefs.save(to: defaults)
+    expect(MenuPreferences.load(from: defaults) == prefs, "menu settings round-trip")
+    var limits = MetricLimits()
+    limits[.boardTemperature] = 76
+    limits[.download] = 0.000123456
+    var draft = ThresholdDraft(limits, temperaturesSupported: false)
+    draft.fields[.cpu] = "91,5"
+    expect(draft.validated?[.cpu] == 91.5 && draft.validated?[.boardTemperature] == 76 &&
+           draft.validated?[.download] == 0.000123456, "editing preserves hidden and fractional thresholds")
+    for invalid in ["", "-1", "101", "NaN", "inf"] {
+        draft.fields[.cpu] = invalid
+        expect(draft.validated == nil, "invalid draft cannot be applied")
+    }
+}
+print("PASS: display preferences and threshold drafts")
+
+@MainActor
+func checkLogin() throws {
+    var state = SMAppService.Status.notRegistered
+    var changes: [Bool] = []
+    let item = LoginItem(status: { state }, change: { on in
+        changes.append(on)
+        state = on ? .enabled : .notRegistered
+    }, openSettings: {})
+    var draft = LoginDraft(item.status())
+    try draft.apply(to: item)
+    expect(changes.isEmpty, "no login change on unrelated settings")
+    draft.enabled = true
+    try draft.apply(to: item)
+    expect(draft.enabled && state == .enabled, "registration confirmed by service")
+    draft.enabled = false
+    try draft.apply(to: item)
+    expect(!draft.enabled && changes == [true, false], "unregister")
+    state = .requiresApproval
+    draft.refresh(item.status())
+    expect(!draft.enabled && draft.status == .requiresApproval, "pending is not enabled")
+    state = .enabled
+    try draft.apply(to: item)
+    expect(draft.enabled && changes.count == 2, "external change wins")
+    let broken = LoginItem(status: { .enabled }, change: { _ in throw CocoaError(.fileWriteUnknown) }, openSettings: {})
+    draft.enabled = false
+    do { try draft.apply(to: broken); fatalError("expected registration error") }
+    catch { expect(draft.enabled, "registration failure restores system status") }
+}
+try checkLogin()
+print("PASS: login registration, approval, external changes and errors with test service")

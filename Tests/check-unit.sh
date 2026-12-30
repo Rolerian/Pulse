@@ -6,7 +6,7 @@ trap 'rm -rf "$scratch"' EXIT
 sources=()
 for source in "$root"/Sources/*.swift; do
     case "$(basename "$source")" in
-        main.swift|Interface.swift|DashboardMenu.swift) ;;
+        main.swift|Interface.swift|DashboardMenu.swift|MenuBarDisplay.swift|SettingsView.swift) ;;
         *) sources+=("$source") ;;
     esac
 done
